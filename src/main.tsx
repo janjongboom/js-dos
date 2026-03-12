@@ -8,7 +8,6 @@ import { initEmulators } from "./store/dos";
 // eslint-disable-next-line
 import { uiSlice } from "./store/ui";
 import { i18nSlice } from "./i18n";
-import { idbCache } from "./host/idb";
 import { loadBundleFromConfg, loadBundleFromUrl } from "./player-api-load";
 
 import { DosOptions, DosProps, DosFn, ImageRendering, RenderBackend } from "./public/types";
@@ -18,12 +17,12 @@ import { NonSerializableStore, State, Store, getNonSerializableStore,
     makeNonSerializableStore, makeStore, postJsDosEvent } from "./store";
 import { apiSave } from "./player-api";
 import { authSlice, loadAccount } from "./store/auth";
+import { IDBNoop } from "./host/idb";
 
 export const Dos: DosFn = (element: HTMLDivElement,
     options: Partial<DosOptions> = {}): DosProps => {
     const nonSerializableStore = makeNonSerializableStore(options);
     const store = makeStore(nonSerializableStore, options);
-    const cache = idbCache();
 
     setupRootElement(element, nonSerializableStore, store);
     (navigator as any).keyboard?.lock(["KeyW", "Escape"]);
@@ -46,7 +45,7 @@ export const Dos: DosFn = (element: HTMLDivElement,
                     }
                 } break;
                 case "emu-ready": {
-                    nonSerializableStore.cache = await cache;
+                    nonSerializableStore.cache = new IDBNoop()
                     if (nonSerializableStore.options.url) {
                         try {
                             await loadBundleFromUrl(nonSerializableStore.options.url, store);
